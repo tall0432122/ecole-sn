@@ -58,3 +58,10 @@ services:
       - "8082:8080"
     volumes:
       - ./dags:/opt/airflow/dags
+
+  app:
+    image: python:3.10-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sleep infinity
