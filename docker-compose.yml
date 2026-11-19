@@ -34,6 +34,8 @@ services:
       SERVICE_NAME: hiveserver2
     ports:
       - "10000:10000"
+    volumes:
+      - ./:/opt/app
 
   spark-master:
     image: apache/spark-py:v3.3.2
