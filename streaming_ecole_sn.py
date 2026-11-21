@@ -4,7 +4,7 @@ import os
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col, sha2, concat, lit, from_json, to_json, struct,
-    window, avg, sum as spark_sum, count, when, coalesce, current_timestamp
+    window, avg, sum as spark_sum, count, when, coalesce, current_timestamp, year
 )
 from pyspark.sql.types import StructType, StructField, StringType, FloatType, IntegerType, BooleanType
 
@@ -58,4 +58,21 @@ q1 = (risque_df.select(to_json(struct('*')).alias('value'))
     .option('topic', 'ecole_alerts')
     .option('checkpointLocation', '/tmp/ecole_risque_ckpt')
     .outputMode('update').start())
-q1.awaitTermination()
+# Notes anonymisées vers le dossier lu par Hive (aucun nom, aucun prénom, aucun id en clair)
+notes_hive = (notes_df
+    .withColumn('annee', year('event_ts'))
+    .withColumn('ingestion_ts', col('event_ts'))
+    .withColumn('note', col('note').cast('double'))
+    .withColumn('academie_part', col('academie'))
+    .select('eleve_id_secure', 'academie', 'type_etab', 'niveau', 'matiere',
+            'note', 'trimestre', 'annee', 'ingestion_ts', 'academie_part')
+)
+
+q2 = (notes_hive.writeStream.format('orc')
+    .option('path', '/opt/data/notes_anonymisees')
+    .option('checkpointLocation', '/tmp/ecole_notes_ckpt')
+    .partitionBy('academie_part')
+    .trigger(processingTime='30 seconds')
+    .outputMode('append').start())
+
+spark.streams.awaitAnyTermination()

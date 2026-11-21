@@ -3,12 +3,24 @@ CREATE DATABASE IF NOT EXISTS ecole_sn COMMENT 'Éducation Sénégal — UADB 20
 USE ecole_sn;
 
 -- Notes anonymisées (pas de nom, pas de prénom)
-CREATE TABLE IF NOT EXISTS notes_anonymisees (
+-- EXTERNAL : Spark écrit les fichiers ORC dans /opt/data, Hive les lit
+DROP TABLE IF EXISTS notes_anonymisees;
+CREATE EXTERNAL TABLE IF NOT EXISTS notes_anonymisees (
     eleve_id_secure STRING, academie STRING, type_etab STRING,
     niveau STRING, matiere STRING, note DOUBLE,
     trimestre INT, annee INT, ingestion_ts TIMESTAMP
 ) PARTITIONED BY (academie_part STRING)
-STORED AS ORC TBLPROPERTIES ('orc.compress'='SNAPPY');
+STORED AS ORC
+LOCATION 'file:///opt/data/notes_anonymisees'
+TBLPROPERTIES ('orc.compress'='SNAPPY');
+
+-- Les 7 académies du projet (une partition par académie)
+ALTER TABLE notes_anonymisees ADD IF NOT EXISTS
+    PARTITION (academie_part='DAKAR') PARTITION (academie_part='THIES')
+    PARTITION (academie_part='KAOLACK') PARTITION (academie_part='ZIGUINCHOR')
+    PARTITION (academie_part='SAINT_LOUIS') PARTITION (academie_part='LOUGA')
+    PARTITION (academie_part='TAMBACOUNDA');
+
 
 -- Résultats BFEM / Bac par académie
 CREATE TABLE IF NOT EXISTS resultats_bfem_bac (

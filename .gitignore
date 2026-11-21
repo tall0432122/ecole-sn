@@ -3,4 +3,4 @@ __pycache__/
 .env
 venv/
 data/*
-!data/.gitkeep
+!data/.gitkeep*.log

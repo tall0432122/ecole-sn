@@ -36,9 +36,11 @@ services:
       - "10000:10000"
     volumes:
       - ./:/opt/app
+      - ./data:/opt/data
 
   spark-master:
     image: apache/spark-py:v3.3.2
+    user: root
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
     environment:
       ECOLE_SECRET_SALT: ${ECOLE_SECRET_SALT}
@@ -48,12 +50,16 @@ services:
     volumes:
       - ./:/opt/app
       - ./models:/opt/models
+      - ./data:/opt/data
 
   spark-worker:
     image: apache/spark-py:v3.3.2
+    user: root
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
     environment:
       SPARK_WORKER_DIR: /tmp/spark-work
+    volumes:
+      - ./data:/opt/data
     depends_on:
       - spark-master
 
