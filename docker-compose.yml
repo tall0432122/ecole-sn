@@ -60,6 +60,7 @@ services:
       SPARK_WORKER_DIR: /tmp/spark-work
     volumes:
       - ./data:/opt/data
+      - ./models:/opt/models
     depends_on:
       - spark-master
 

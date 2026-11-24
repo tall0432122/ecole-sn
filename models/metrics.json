@@ -1,0 +1,11 @@
+{
+  "meilleur_modele": "RandomForest",
+  "f1_score": {
+    "RandomForest": 0.696,
+    "GradientBoosting": 0.6703
+  },
+  "regression_note": {
+    "rmse": 4.3017,
+    "r2": 0.0024
+  }
+}
