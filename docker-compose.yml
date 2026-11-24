@@ -64,8 +64,12 @@ services:
       - spark-master
 
   airflow:
-    image: apache/airflow:2.7.3
+    image: apache/airflow:2.7.3-python3.10
     command: standalone
+    environment:
+      _PIP_ADDITIONAL_REQUIREMENTS: "pyhive[hive_pure_sasl]==0.7.0 happybase==1.2.0"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: "300"
     ports:
       - "8082:8080"
     volumes:
