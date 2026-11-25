@@ -20,9 +20,11 @@ def check_decrochage(**ctx):
     return 'retrain_model' if n > 5 else 'generate_alerts'
 
 def retrain_model(**ctx):
-    """Réentraîne le modèle avec Spark."""
-    subprocess.run(['spark-submit', '--master', 'spark://spark-master:7077',
-                    '/opt/models/train_decrochage_model.py'], check=True, timeout=3600)
+    """Demande au service 'trainer' (qui a Spark) de réentraîner le modèle."""
+    import urllib.request
+    req = urllib.request.Request('http://trainer:8000/', data=b'', method='POST')
+    with urllib.request.urlopen(req, timeout=3600) as rep:
+        logger.info(rep.read().decode('utf-8'))
 
 def generate_alerts(**ctx):
     """Écrit les alertes des directeurs dans HBase."""
@@ -43,15 +45,16 @@ def generate_alerts(**ctx):
     conn_hbase.close()
 
 with DAG('ecole_sn_monitoring', default_args=default_args,
-         schedule_interval='0 5 * * 1', start_date=days_ago(1), catchup=False,
+         schedule_interval='0 5 1 * *', start_date=days_ago(1), catchup=False,
          tags=['ecole-sn', 'education', 'decrochage']) as dag:
     start = DummyOperator(task_id='start')
-    end = DummyOperator(task_id='end')
+    end = DummyOperator(task_id='end', trigger_rule='none_failed_min_one_success')
     branch = BranchPythonOperator(task_id='check_decrochage',
                                   python_callable=check_decrochage)
     t_train = PythonOperator(task_id='retrain_model',
                              python_callable=retrain_model)
     t_alert = PythonOperator(task_id='generate_alerts',
-                             python_callable=generate_alerts)
+                             python_callable=generate_alerts,
+                             trigger_rule='none_failed_min_one_success')
     start >> branch >> [t_train, t_alert]
     t_train >> t_alert >> end; t_alert >> end

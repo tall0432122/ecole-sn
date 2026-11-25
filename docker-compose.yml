@@ -82,3 +82,14 @@ services:
     volumes:
       - ./:/app
     command: sleep infinity
+
+  trainer:
+    image: apache/spark-py:v3.3.2
+    user: root
+    command: sh -c "pip3 install numpy==1.24.4 && python3 /opt/app/trainer_server.py"
+    volumes:
+      - ./:/opt/app
+      - ./models:/opt/models
+      - ./data:/opt/data
+    depends_on:
+      - spark-master
