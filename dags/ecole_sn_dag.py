@@ -27,10 +27,11 @@ def retrain_model(**ctx):
         logger.info(rep.read().decode('utf-8'))
 
 def generate_alerts(**ctx):
-    """Écrit les alertes des directeurs dans HBase."""
+    """Écrit les alertes des directeurs (avec recommandation) dans HBase."""
     import happybase
     from pyhive import hive
     from datetime import datetime
+    from recommandations import recommander
     conn_hbase = happybase.Connection('hbase', port=9090); conn_hbase.open()
     conn_hive = hive.Connection(host='hive-metastore', port=10000)
     cur = conn_hive.cursor()
@@ -40,7 +41,10 @@ def generate_alerts(**ctx):
         acad, etab, niv, note = row
         key = f'{acad}_{etab}_{niv}'.encode()
         table.put(key, {b'alerte:academie': acad.encode(),
+                        b'alerte:type_etab': etab.encode(),
+                        b'alerte:niveau': niv.encode(),
                         b'alerte:note_moy': str(round(note, 2)).encode(),
+                        b'alerte:recommandation': recommander(etab, niv, note).encode('utf-8'),
                         b'alerte:ts': datetime.utcnow().isoformat().encode()})
     conn_hbase.close()
 
