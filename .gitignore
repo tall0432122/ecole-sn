@@ -6,3 +6,4 @@ data/*
 !data/.gitkeep*.log
 models/modele_*/
 .pytest_cache/
+*.log
