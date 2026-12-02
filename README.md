@@ -6,7 +6,7 @@ Projet tutoré — Master 2 Big Data \& Intelligence Artificielle, Université A
 
 Enseignant : Mr Ahmed Ben Sidy Bouya SEYE
 
-Auteurs : Mamadou Malik Tall et Matar Lo
+Auteurs : Mamadou Malik Tall
 
 
 
